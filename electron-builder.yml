@@ -1,0 +1,18 @@
+# Trial packaging only: an unpacked, unsigned app, enough to prove that
+# DevTools and koffi work outside the development setup.
+appId: dev.portpane.trial
+productName: PortPane
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+npmRebuild: false
+win:
+  target: dir
+  signAndEditExecutable: false
+mac:
+  target: dir
+  identity: null
+linux:
+  target: dir

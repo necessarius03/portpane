@@ -1,0 +1,25 @@
+{
+  "name": "portpane",
+  "version": "0.0.0",
+  "private": true,
+  "description": "See which local ports are running, which project they belong to, and view them in one window.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "spike": "npm run build && node spike/run.mjs",
+    "spike:look": "npm run build && node spike/run.mjs --look",
+    "package": "npm run build && electron-builder --dir --publish never",
+    "spike:packaged": "npm run package && node spike/run.mjs --packaged"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.1.2"
+  }
+}
