@@ -1,25 +1,40 @@
 {
   "name": "portpane",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "See which local ports are running, which project they belong to, and view them in one window.",
   "license": "MIT",
   "type": "module",
-  "main": "dist/main.js",
+  "main": "dist/main/index.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "spike": "npm run build && node spike/run.mjs",
-    "spike:look": "npm run build && node spike/run.mjs --look",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/renderer/tsconfig.json",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json && vite build --logLevel warn",
+    "start": "npm run build && electron .",
+    "test": "node --test \"tests/unit/*.test.ts\"",
     "package": "npm run build && electron-builder --dir --publish never",
-    "spike:packaged": "npm run package && node spike/run.mjs --packaged"
+    "test:e2e": "npm run build && node tests/e2e/run.mjs",
+    "test:packaged": "npm run package && node tests/e2e/run.mjs --packaged",
+    "dist": "npm run build && electron-builder --publish never"
   },
   "dependencies": {
     "koffi": "^3.5.1"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "typescript": "^7.1.2"
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "author": "anreo",
+  "engines": {
+    "node": ">=22.18"
   }
 }

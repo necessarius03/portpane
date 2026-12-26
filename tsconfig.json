@@ -3,13 +3,15 @@
     "target": "ES2023",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2023", "DOM"],
+    "lib": ["ES2023"],
     "types": ["node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
-    "rootDir": "spike",
+    "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["spike/**/*.ts", "spike/**/*.cts"]
+  "include": ["src/main", "src/shared"]
 }
