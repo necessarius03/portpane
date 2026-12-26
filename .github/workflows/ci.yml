@@ -13,25 +13,28 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Libraries that Tauri and netstat2 need
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libclang-dev
       - run: npm ci
-      - run: npm run typecheck
       - run: npm test
-      - name: Let Chromium use its sandbox
-        if: runner.os == 'Linux'
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Test the packaged app
-        if: runner.os != 'Linux'
-        run: npm run test:packaged
-      - name: Test the packaged app on a virtual screen
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum npm run test:packaged
+      - run: npm run build
+      - name: Test the real app
+        if: runner.os == 'Windows'
+        run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -53,12 +56,19 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Libraries that Tauri and netstat2 need
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libclang-dev
       - run: npm ci
       - run: npm run dist
-      - name: Add the installer to a draft release
+      - name: Add the installers to a draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --draft --generate-notes || true
-          gh release upload "$GITHUB_REF_NAME" release/PortPane-*.* --clobber
+          find src-tauri/target/release/bundle -type f \( -name '*-setup.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) \
+            -exec gh release upload "$GITHUB_REF_NAME" --clobber {} +
