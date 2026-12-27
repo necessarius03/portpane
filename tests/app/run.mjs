@@ -28,7 +28,9 @@ async function until(what, test, ms = 8000) {
 }
 
 async function launch(data = path.join(servers.work, "data")) {
-  const debug = await servers.freePort();
+  // An app that runs as admin ignores the variables below since WebView2 150.
+  // CI does run as admin, so it sets a fixed port for this app in the registry.
+  const debug = Number(process.env.PORTPANE_TEST_DEBUG_PORT) || (await servers.freePort());
   const begin = Date.now();
   const child = spawn(file, [], {
     stdio: ["ignore", "ignore", "pipe"],

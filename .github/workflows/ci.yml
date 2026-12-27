@@ -34,7 +34,15 @@ jobs:
       - run: npm run build
       - name: Test the real app
         if: runner.os == 'Windows'
-        run: npm run test:e2e
+        env:
+          PORTPANE_TEST_DEBUG_PORT: 9444
+        # The tests drive the window through this port. The runner is admin, and
+        # there WebView2 only takes it from this machine-wide setting.
+        run: |
+          $key = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name 'portpane.exe' -Value "--remote-debugging-port=$env:PORTPANE_TEST_DEBUG_PORT" | Out-Null
+          npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

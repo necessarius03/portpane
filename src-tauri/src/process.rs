@@ -1,7 +1,7 @@
 //! The running processes: how they relate, when they started, and ending them.
 use std::collections::HashMap;
 use std::path::PathBuf;
-use sysinfo::{Pid, Process, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+use sysinfo::{Pid, Process, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, System, UpdateKind};
 
 pub type Parents = HashMap<u32, u32>;
 
@@ -29,7 +29,8 @@ impl Processes {
     }
 
     fn get(&self, pid: u32) -> Option<&Process> {
-        self.0.process(Pid::from_u32(pid))
+        // On Linux an ended process stays listed until its parent collects it.
+        self.0.process(Pid::from_u32(pid)).filter(|p| !matches!(p.status(), ProcessStatus::Zombie | ProcessStatus::Dead))
     }
 
     pub fn name(&self, pid: u32) -> Option<String> {

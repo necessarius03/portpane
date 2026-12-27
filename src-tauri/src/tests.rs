@@ -189,6 +189,7 @@ fn a_real_server_is_found_and_stopped() {
     assert_eq!((found.pid, found.kind, found.stop), (first.id(), Kind::Project, Stop::Yes));
     let stranger = Entry { started_at: found.started_at.map(|time| time - 1), ..found.clone() };
     assert_eq!(stop_port(&stranger), Outcome::Gone, "one millisecond off is another process");
+    // Not collected yet, as with a parent that never does: still counts as stopped.
     assert_eq!(stop_port(&found), Outcome::Stopped);
     first.wait().unwrap();
     assert_eq!(stop_port(&found), Outcome::Gone);
