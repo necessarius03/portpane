@@ -1,6 +1,6 @@
 {
   "name": "portpane",
-  "version": "0.2.0",
+  "version": "0.1.1",
   "private": true,
   "description": "See which local ports are running, which project they belong to, and stop them.",
   "license": "MIT",
