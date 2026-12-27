@@ -29,7 +29,7 @@ export function PortRow({ row: { entry, ghost }, asking, note, now, windows, ele
   const name = nameOf(entry);
   const blocked = obstacle(entry, elevated);
   const who = entry.pid > 0 ? `${entry.process || name}, PID ${entry.pid}` : name;
-  const question = `Tắt ${name} ở port ${entry.port}, ${who}`;
+  const question = `Stop ${name} on port ${entry.port}, ${who}`;
   const was = useRef(asking);
 
   // The buttons trade places, so keep the keyboard on this row.
@@ -45,7 +45,7 @@ export function PortRow({ row: { entry, ghost }, asking, note, now, windows, ele
   }, [asking, ghost]);
 
   const state = ghost ?? (asking ? (blocked ? "blocked" : "asking") : "idle");
-  const status = ghost === "stopped" ? "Đã tắt" : ghost === "stopping" ? "Đang tắt" : !asking && note ? note.text : "";
+  const status = ghost === "stopped" ? "Stopped" : ghost === "stopping" ? "Stopping" : !asking && note ? note.text : "";
 
   return (
     <div
@@ -59,12 +59,12 @@ export function PortRow({ row: { entry, ghost }, asking, note, now, windows, ele
         if (asking && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) actions.cancel();
       }}
     >
-      <button type="button" className="row-main" aria-label={`Chi tiết port ${entry.port}, ${name}`} disabled={!!ghost}
+      <button type="button" className="row-main" aria-label={`Port ${entry.port} details, ${name}`} disabled={!!ghost}
         onClick={() => !asking && actions.show(entry)}>
         <span className="number">{entry.port}</span>
         <span className="name">
           {asking && blocked ? blocked : name}
-          {asking && !blocked && entry.children > 0 && <small>và {entry.children} process con</small>}
+          {asking && !blocked && entry.children > 0 && <small>+{entry.children} {entry.children === 1 ? "process" : "processes"}</small>}
           {!asking && !ghost && entry.openToLan && entry.kind !== "system" && <small className="warn">LAN</small>}
         </span>
         {status && <span role="status" className={ghost ? "aside" : "aside warn"}>{status}</span>}
@@ -73,11 +73,11 @@ export function PortRow({ row: { entry, ghost }, asking, note, now, windows, ele
       {state === "idle" && (
         <span className="actions">
           {entry.web && (
-            <button type="button" className="icon link" aria-label={`Mở port ${entry.port} bằng trình duyệt`}
-              title="Mở bằng trình duyệt" onClick={() => actions.open(entry)}><Icon name="open" /></button>
+            <button type="button" className="icon link" aria-label={`Open port ${entry.port} in browser`}
+              title="Open in browser" onClick={() => actions.open(entry)}><Icon name="open" /></button>
           )}
           {canAsk(entry) && (
-            <button type="button" className="icon stop" data-ask aria-label={`Tắt port ${entry.port}`} title="Tắt port"
+            <button type="button" className="icon stop" data-ask aria-label={`Stop port ${entry.port}`} title="Stop port"
               onClick={() => actions.ask(entry)}><Icon name="stop" /></button>
           )}
         </span>
@@ -85,14 +85,14 @@ export function PortRow({ row: { entry, ghost }, asking, note, now, windows, ele
       {asking && !ghost && (
         <span className="actions" role="group" aria-label={blocked ?? question}>
           {!blocked && (
-            <button type="button" className="icon sure" aria-label={question} title="Xác nhận tắt"
+            <button type="button" className="icon sure" aria-label={question} title="Confirm stop"
               onClick={() => actions.stop(entry)}><Icon name="stop" /></button>
           )}
           {entry.stop === "needsAdmin" && windows && !elevated && (
-            <button type="button" className="icon admin" aria-label="Mở lại PortPane bằng quyền admin"
-              title="Mở lại bằng quyền admin" onClick={actions.admin}><Icon name="admin" /></button>
+            <button type="button" className="icon admin" aria-label="Reopen PortPane as admin"
+              title="Reopen as admin" onClick={actions.admin}><Icon name="admin" /></button>
           )}
-          <button type="button" className="icon" data-cancel aria-label="Huỷ" title="Huỷ" onClick={actions.cancel}>
+          <button type="button" className="icon" data-cancel aria-label="Cancel" title="Cancel" onClick={actions.cancel}>
             <Icon name="cancel" size={14} weight={2.6} />
           </button>
         </span>

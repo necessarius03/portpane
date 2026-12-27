@@ -27,7 +27,7 @@ function useBackend(): State | null {
   return state;
 }
 
-/** The current time, often enough for "15 phút". */
+/** The current time, often enough for "15 min". */
 function useNow(): number {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -118,14 +118,14 @@ export function App() {
       return;
     }
     setGhosts(others);
-    if (outcome === "needsAdmin") setNote({ key, text: "Cần quyền admin", hint: "Process này có quyền cao hơn PortPane." });
-    if (outcome === "failed" || outcome === "notAllowed") setNote({ key, text: "Chưa tắt được", hint: "Process không dừng. Thử lại sau ít giây." });
+    if (outcome === "needsAdmin") setNote({ key, text: "Needs admin rights", hint: "This process has higher rights than PortPane." });
+    if (outcome === "failed" || outcome === "notAllowed") setNote({ key, text: "Could not stop", hint: "The process did not end. Try again in a few seconds." });
   };
   const actions: PortActions = {
     show: (entry) => { setAsking(null); setShown(entry); },
     open: async (entry) => {
       const opened = await backend.openPort(entry).catch(() => false);
-      if (!opened) setNote({ key: keyOf(entry), text: "Chưa mở được", hint: "Không mở được trình duyệt mặc định." });
+      if (!opened) setNote({ key: keyOf(entry), text: "Could not open", hint: "The default browser did not open." });
     },
     ask: (entry) => { setAsking(keyOf(entry)); setNote(null); if (respawn) setSeenRespawn(keyOf(respawn)); },
     cancel: () => setAsking(null),
@@ -137,8 +137,8 @@ export function App() {
     const key = keyOf(entry);
     if (note?.key === key) return note;
     if (!respawn || keyOf(respawn) !== key || seenRespawn === key) return null;
-    const by = respawn.by || "Một chương trình";
-    return { text: `${by} chạy lại`, hint: `${by} vừa chạy lại port này. Muốn tắt hẳn, dừng nó trong ${respawn.by || "chương trình đó"}.` };
+    const by = respawn.by || "A program";
+    return { text: `${by} restarted it`, hint: `${by} started this port again. To stop it for good, stop it in ${respawn.by || "that program"}.` };
   };
 
   // Follow the port when its server restarts, and stay when it closes.
@@ -150,10 +150,10 @@ export function App() {
       <main inert={!!detail}>
         <header className="top">
           <Icon name="search" size={15} weight={2} />
-          <input ref={search} type="search" aria-label="Tìm port hoặc project" placeholder={`Tìm trong ${total} port`}
+          <input ref={search} type="search" aria-label="Search ports or projects" placeholder={`Search ${total} ${total === 1 ? "port" : "ports"}`}
             spellCheck={false} autoComplete="off" value={query}
             onChange={(event) => { setQuery(event.target.value); setAsking(null); }} />
-          <button type="button" className="icon wide" aria-label="Cài đặt" title="Cài đặt" onClick={() => setSettingsOpen(true)}>
+          <button type="button" className="icon wide" aria-label="Settings" title="Settings" onClick={() => setSettingsOpen(true)}>
             <Icon name="settings" size={18} weight={1.8} />
           </button>
         </header>

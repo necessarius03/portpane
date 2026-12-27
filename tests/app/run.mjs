@@ -155,11 +155,11 @@ try {
     await app.shot("list");
     await row(P.tree).hover();
     await app.shot("hover");
-    await row(P.tree).getByTitle("Tắt port").click();
+    await row(P.tree).getByTitle("Stop port").click();
     assert.deepEqual(await app.heights(), before);
-    assert.match(await row(P.tree).innerText(), /và 2 process con/);
+    assert.match(await row(P.tree).innerText(), /\+2 processes/);
     await app.shot("asking");
-    await row(P.tree).getByTitle("Huỷ").click();
+    await row(P.tree).getByTitle("Cancel").click();
     assert.equal(await row(P.tree).getAttribute("data-state"), "idle");
     assert.deepEqual(await app.heights(), before);
     // Only the shot of a real window: nothing is wider than it either.
@@ -168,14 +168,14 @@ try {
 
   await check("a double click on stop cancels, leaving the row cancels, Esc cancels", async () => {
     await row(P.shop).hover();
-    await row(P.shop).getByTitle("Tắt port").dblclick();
+    await row(P.shop).getByTitle("Stop port").dblclick();
     assert.equal(await row(P.shop).getAttribute("data-state"), "idle");
-    await row(P.shop).getByTitle("Tắt port").click();
+    await row(P.shop).getByTitle("Stop port").click();
     assert.equal(await row(P.shop).getAttribute("data-state"), "asking");
     await app.away();
     assert.equal(await row(P.shop).getAttribute("data-state"), "idle");
     await row(P.shop).hover();
-    await row(P.shop).getByTitle("Tắt port").click();
+    await row(P.shop).getByTitle("Stop port").click();
     await ui.keyboard.press("Escape");
     assert.equal(await row(P.shop).getAttribute("data-state"), "idle");
     assert.ok(await answers(P.shop));
@@ -185,7 +185,7 @@ try {
     const entry = await app.entry(P.shop);
     await row(P.shop).locator(".row-main").click();
     const text = await ui.locator(".detail").innerText();
-    for (const part of [String(P.shop), "shop-web", `node, PID ${entry.pid}`, "Chỉ máy này", "server.mjs"]) assert.ok(text.includes(part), `${part} in ${text}`);
+    for (const part of [String(P.shop), "shop-web", `node, PID ${entry.pid}`, "This machine only", "server.mjs"]) assert.ok(text.includes(part), `${part} in ${text}`);
     assert.ok(text.includes(path.basename(folders.shop)));
     await wait(250);
     await app.shot("detail");
@@ -203,7 +203,7 @@ try {
     assert.match(await row(P.lan).innerText(), /LAN/);
     await row(P.lan).locator(".row-main").click();
     const text = await ui.locator(".detail").innerText();
-    assert.match(text, new RegExp(`Mạng LAN truy cập được\\s+[\\d.]+:${P.lan}|Khi máy có mạng`));
+    assert.match(text, new RegExp(`Open to your network\\s+[\\d.]+:${P.lan}|When you are online`));
     await ui.keyboard.press("Escape");
   });
 
@@ -221,10 +221,10 @@ try {
     assert.equal(await ui.locator(".row").count(), 1);
     const free = await servers.freePort();
     await ui.getByRole("searchbox").fill(String(free));
-    assert.match(await ui.locator(".message").innerText(), new RegExp(`Port ${free} đang trống`));
+    assert.match(await ui.locator(".message").innerText(), new RegExp(`Port ${free} is free`));
     await app.shot("free");
     await ui.getByRole("searchbox").fill("135");
-    assert.doesNotMatch(await ui.locator(".list").innerText(), /Port 135 đang trống/);
+    assert.doesNotMatch(await ui.locator(".list").innerText(), /Port 135 is free/);
     await ui.keyboard.press("Escape");
     assert.equal(await ui.getByRole("searchbox").inputValue(), "");
   });
@@ -252,9 +252,9 @@ try {
     assert.ok(kids.every(running));
     const before = await app.heights();
     await row(P.tree).hover();
-    await row(P.tree).getByTitle("Tắt port").click();
-    await row(P.tree).getByTitle("Xác nhận tắt").click();
-    await until("Đã tắt", async () => (await row(P.tree).innerText()).includes("Đã tắt"), 4000);
+    await row(P.tree).getByTitle("Stop port").click();
+    await row(P.tree).getByTitle("Confirm stop").click();
+    await until("Stopped", async () => (await row(P.tree).innerText()).includes("Stopped"), 4000);
     assert.deepEqual(await app.heights(), before);
     await app.shot("stopped");
     assert.ok(!running(pid) && !kids.some(running), "every process has ended");
@@ -267,7 +267,7 @@ try {
 
   await check("details can stop a port too, and return to the list", async () => {
     await row(P.long).locator(".row-main").click();
-    await ui.locator(".detail").getByRole("button", { name: "Tắt", exact: true }).click();
+    await ui.locator(".detail").getByRole("button", { name: "Stop", exact: true }).click();
     await wait(200);
     await app.shot("detail-asking");
     await ui.locator(".detail .sure").click();
@@ -277,33 +277,33 @@ try {
 
   await check("a server that PM2 starts again is reported", async () => {
     await row(P.kept).hover();
-    await row(P.kept).getByTitle("Tắt port").click();
-    await row(P.kept).getByTitle("Xác nhận tắt").click();
-    await until("the note", async () => (await row(P.kept).innerText()).includes("PM2 chạy lại"));
+    await row(P.kept).getByTitle("Stop port").click();
+    await row(P.kept).getByTitle("Confirm stop").click();
+    await until("the note", async () => (await row(P.kept).innerText()).includes("PM2 restarted it"));
     await app.shot("respawn");
   });
 
   await check("a server the user starts again is not reported", async () => {
     await row(P.again).hover();
-    await row(P.again).getByTitle("Tắt port").click();
-    await row(P.again).getByTitle("Xác nhận tắt").click();
+    await row(P.again).getByTitle("Stop port").click();
+    await row(P.again).getByTitle("Confirm stop").click();
     await until("the server to stop", async () => !(await answers(P.again)));
     await wait(1800);
     servers.startForm(folders.again, P.again);
     await servers.listening(P.again);
     await until("the new row", async () => (await row(P.again).getAttribute("data-state")) === "idle");
     await wait(1500);
-    assert.doesNotMatch(await row(P.again).innerText(), /chạy lại/);
+    assert.doesNotMatch(await row(P.again).innerText(), /restarted/);
   });
 
   await check("system processes have no stop button, and the core refuses them too", async () => {
-    await ui.getByTitle("Cài đặt").click();
+    await ui.getByTitle("Settings").click();
     await ui.getByRole("switch").check();
     await app.shot("settings");
-    await ui.getByRole("button", { name: "Xong" }).click();
+    await ui.getByRole("button", { name: "Done" }).click();
     await row(135).scrollIntoViewIfNeeded();
     await row(135).hover();
-    assert.equal(await row(135).getByTitle("Tắt port").count(), 0);
+    assert.equal(await row(135).getByTitle("Stop port").count(), 0);
     const { port, pid, startedAt } = await app.entry(135);
     assert.deepEqual(await app.invoke("stop_port", { port, pid, startedAt }), { ok: "notAllowed" });
     assert.ok(running(pid) || (await app.entry(135)).pid === pid);
@@ -326,8 +326,8 @@ try {
   });
 
   await check("theme and settings survive a restart", async () => {
-    await ui.getByTitle("Cài đặt").click();
-    await ui.getByRole("button", { name: "Tối" }).click();
+    await ui.getByTitle("Settings").click();
+    await ui.getByRole("button", { name: "Dark" }).click();
     await until("dark", () => ui.evaluate(() => getComputedStyle(document.body).backgroundColor === "rgb(30, 30, 30)"));
     await app.shot("settings-dark");
     await ui.keyboard.press("Escape");

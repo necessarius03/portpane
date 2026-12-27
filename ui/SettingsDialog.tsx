@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Settings } from "./backend.ts";
 
-const THEMES: [Settings["theme"], string][] = [["light", "Sáng"], ["dark", "Tối"], ["system", "Theo hệ thống"]];
+const THEMES: [Settings["theme"], string][] = [["light", "Light"], ["dark", "Dark"], ["system", "System"]];
 
 type Props = {
   settings: Settings;
@@ -20,14 +20,14 @@ export function SettingsDialog({ settings: saved, windows, elevated, change, adm
   // A native dialog keeps the keyboard inside, and gives it back afterwards.
   useEffect(() => dialog.current?.showModal(), []);
   return (
-    <dialog ref={dialog} aria-label="Cài đặt" onClose={close}
+    <dialog ref={dialog} aria-label="Settings" onClose={close}
       onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}>
       <div className="dialog-body">
         <div className="dialog-title">
-          <h2>Cài đặt</h2>
-          <button type="button" className="done" onClick={() => dialog.current?.close()}>Xong</button>
+          <h2>Settings</h2>
+          <button type="button" className="done" onClick={() => dialog.current?.close()}>Done</button>
         </div>
-        <div className="themes" role="group" aria-label="Giao diện">
+        <div className="themes" role="group" aria-label="Appearance">
           {THEMES.map(([theme, label]) => (
             <button key={theme} type="button" aria-pressed={settings.theme === theme} onClick={() => set({ ...settings, theme })}>
               {label}
@@ -35,14 +35,14 @@ export function SettingsDialog({ settings: saved, windows, elevated, change, adm
           ))}
         </div>
         <label className="setting">
-          Hiện port hệ thống
+          Show system ports
           <input type="checkbox" role="switch" checked={settings.showSystem}
             onChange={(event) => set({ ...settings, showSystem: event.target.checked })} />
         </label>
         {windows && (
           <div className="setting">
-            Quyền admin
-            {elevated ? <span className="muted">Đang bật</span> : <button type="button" className="text" onClick={admin}>Mở lại bằng admin</button>}
+            Admin rights
+            {elevated ? <span className="muted">On</span> : <button type="button" className="text" onClick={admin}>Reopen as admin</button>}
           </div>
         )}
       </div>

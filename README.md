@@ -1,78 +1,80 @@
 # PortPane
 
-App desktop nhỏ cho dev: thấy port nào đang chạy, thuộc project nào, mở trang bằng trình duyệt và tắt port bằng một nút.
+A small desktop app for developers. See which ports are running and which project each one belongs to, open its page in your browser, and stop it with one button.
 
-![Danh sách port, chia nhóm Project và Database](docs/screenshot.png)
+![The list of ports, grouped into projects and databases](docs/screenshot.png)
 
-- **Nhận ra project.** Thay vì một loạt `node.exe` giống nhau, bạn thấy `shop-web`, `shop-api`, PostgreSQL.
-- **Tắt port an toàn.** App kiểm tra đúng process trước khi tắt, không đụng tới process của hệ điều hành, và báo nếu PM2 hay nodemon chạy lại server.
-- **Tìm port trống.** Gõ một số port, app cho biết port đó đang trống hay ai đang dùng.
-- **Nhỏ gọn.** Một cửa sổ 340×360, để được ở góc màn hình.
+- **Knows your projects.** Instead of a row of identical `node.exe`, you see `shop-web`, `shop-api` and PostgreSQL.
+- **Stops ports safely.** PortPane checks that it is still the same process before it stops anything, never touches the operating system's own processes, and tells you when PM2 or nodemon starts the server again.
+- **Finds free ports.** Type a port number to see whether it is free, or who is using it.
+- **Stays small.** One 340×360 window that fits in a corner of your screen.
 
-## Cài đặt
+## Install
 
-Tải bộ cài cho Windows, macOS hoặc Linux ở mục Releases của repo này.
+Installers for Windows, macOS and Linux go on this repo's Releases page. If there is none for your system yet, [build it yourself](#build-it-yourself).
 
-### Mở lần đầu
+### Opening it for the first time
 
-Các bản đầu chưa có chữ ký số, nên hệ điều hành sẽ cảnh báo.
+The first versions are not signed, so your system will warn you.
 
-- **Windows:** ở cửa sổ "Windows protected your PC", chọn **More info**, rồi **Run anyway**.
-- **macOS:** mở app một lần, sau đó vào **System Settings > Privacy & Security** và chọn **Open Anyway**.
-- **Linux:** cho phép file AppImage chạy: `chmod +x PortPane_*.AppImage`. Bản `.deb` cần thư viện WebKitGTK 4.1, thường được cài kèm.
+- **Windows:** in the "Windows protected your PC" window, choose **More info**, then **Run anyway**.
+- **macOS:** open the app once, then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+- **Linux:** allow the AppImage to run with `chmod +x PortPane_*.AppImage`. The `.deb` needs WebKitGTK 4.1, which is usually installed along with it.
 
-## Cách dùng
+## Use
 
-- Rê chuột vào một dòng để mở trang bằng trình duyệt hoặc tắt port. Khi tắt, app hỏi lại ngay tại dòng đó.
-- Bấm vào dòng để xem process, thư mục, lệnh chạy và địa chỉ trong mạng LAN.
-- Nhóm **Khác** thu gọn sẵn. Port của hệ điều hành chỉ hiện khi bật trong Cài đặt.
-- Phím tắt: Ctrl+F hoặc Command+F để tìm, Esc để huỷ hoặc quay lại.
+- Point at a row to open its page in your browser or to stop the port. PortPane asks you to confirm in the same row.
+- Click a row to see its process, folder, command and network address.
+- The **Other** group starts closed. The operating system's ports only show when you turn them on in Settings.
+- Shortcuts: Ctrl+F or Command+F to search, Esc to cancel or go back.
 
-## App đọc những gì
+## What it reads
 
-Mọi thứ ở lại trên máy bạn. App không gửi dữ liệu nào ra ngoài.
+Everything stays on your machine. PortPane sends no data anywhere.
 
-- Danh sách port TCP đang mở và process giữ port.
-- Tên, thời điểm bắt đầu, thư mục đang chạy, file chương trình và lệnh chạy của các process đó.
-- Tên file trong thư mục của process và các thư mục cha, để tìm `package.json`, `.csproj`, `.git` và các dấu hiệu project khác.
-- Một request `GET /` tới mỗi port mới trên máy này, trừ database và port hệ thống, để biết port đó có trang web không.
+- The open TCP ports and the processes that hold them.
+- The name, start time, working folder, program file and command of those processes.
+- File names in a process's folder and the folders above it, to find `package.json`, `.csproj`, `.git` and other signs of a project.
+- One `GET /` request to each new port on this machine, except databases and system ports, to learn whether it serves a web page.
 
-Cài đặt và vị trí cửa sổ nằm trong thư mục dữ liệu riêng của app.
+Your settings and the window's position are kept in the app's own data folder.
 
-### Khi nào cần quyền admin
+### When it needs admin rights
 
-App chạy bằng quyền thường. Trên Windows, muốn tắt process có quyền cao hơn thì bạn chọn **Mở lại bằng quyền admin**. Trên macOS và Linux, app chỉ báo thiếu quyền và không tự chạy bằng root.
+PortPane runs with normal rights. On Windows, choose **Reopen as admin** to stop a process with higher rights. On macOS and Linux it only tells you that it lacks the rights, and never runs itself as root.
 
-## Giới hạn
+## Limits
 
-- Port do Docker hoặc WSL giữ chỉ xem được, vì server thật nằm bên trong.
-- Không đọc được thư mục của process có quyền cao hơn, nên app hiện tên process thay cho tên project.
-- Chỉ theo dõi TCP, không theo dõi UDP.
+- Ports held by Docker or WSL can be seen but not stopped, because the real server runs inside them.
+- The folder of a process with higher rights cannot be read, so you see the process name instead of the project.
+- Only TCP is watched, not UDP.
+- So far, only Windows has been tested by hand. macOS and Linux are built and tested automatically.
 
-## Tự build
+## Build it yourself
 
-Cần Node.js 22.18 trở lên, Rust 1.95 trở lên và [các gói Tauri yêu cầu](https://v2.tauri.app/start/prerequisites/). macOS và Linux cần thêm libclang.
+You need Node.js 22.18 or later, Rust 1.95 or later and [what Tauri needs](https://v2.tauri.app/start/prerequisites/). macOS and Linux also need libclang.
 
 ```
 npm install
 npm run dev
 ```
 
-| Lệnh | Việc |
+| Command | What it does |
 | --- | --- |
-| `npm test` | Test nhỏ của giao diện và phần Rust |
-| `npm run build` | Tạo file chạy, không đóng gói |
-| `npm run test:e2e` | Mở app đã build và thử với server thật, chỉ trên Windows |
-| `npm run dist` | Tạo bộ cài trong `src-tauri/target/release/bundle` |
+| `npm test` | Small tests of the window and the Rust core |
+| `npm run build` | Builds the program without an installer |
+| `npm run test:e2e` | Opens the built app and tries it with real servers, on Windows only |
+| `npm run dist` | Makes the installer in `src-tauri/target/release/bundle` |
 
-### Mã nguồn
+### Source
 
-- `src-tauri/src/scan.rs`: quét port và ghép với process, project.
-- `src-tauri/src/stop.rs`: các kiểm tra trước khi tắt và việc tắt port.
-- `src-tauri/src/core.rs`: giữ danh sách luôn mới và báo cho giao diện.
-- `src-tauri/capabilities/main.json`: những lệnh giao diện được gọi.
-- `ui/`: giao diện, viết bằng React.
+- `src-tauri/src/scan.rs`: finds ports and matches them with processes and projects.
+- `src-tauri/src/stop.rs`: the checks before stopping a port, and stopping it.
+- `src-tauri/src/core.rs`: keeps the list current and tells the window.
+- `src-tauri/capabilities/main.json`: what the window may call.
+- `ui/`: the window, written in React.
+- `src/`: the earlier Electron version, kept as a reference.
 
-## Giấy phép
+## License
 
 [MIT](LICENSE)

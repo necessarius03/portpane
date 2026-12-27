@@ -25,27 +25,27 @@ test("a stopped row keeps its place until someone takes the port", () => {
 
 test("stopped rows are not counted, and a search opens closed groups", () => {
   const rows = rowsOf(ports, [{ entry: port(4000), done: true }], false);
-  assert.deepEqual(groupsOf(rows, "", new Set<Kind>(["database"])).map((g) => [g.title, g.count, g.open]), [["Project", 1, true], ["Database", 1, false]]);
-  assert.deepEqual(groupsOf(rows, "postgres", new Set<Kind>(["database"])).map((g) => [g.title, g.open]), [["Database", true]]);
+  assert.deepEqual(groupsOf(rows, "", new Set<Kind>(["database"])).map((g) => [g.title, g.count, g.open]), [["Projects", 1, true], ["Databases", 1, false]]);
+  assert.deepEqual(groupsOf(rows, "postgres", new Set<Kind>(["database"])).map((g) => [g.title, g.open]), [["Databases", true]]);
 });
 
 test("searching a number tells whether the port is free", () => {
   const ask = (query: string, list = ports) => answer(query, groupsOf(rowsOf(list, [], false), query, none), state(list))?.title ?? null;
-  assert.equal(ask("3100"), "Port 3100 đang trống");
+  assert.equal(ask("3100"), "Port 3100 is free");
   assert.equal(ask("3000"), null);
-  assert.equal(ask("135"), "Port 135 đang được dùng", "a hidden system port is not free");
+  assert.equal(ask("135"), "Port 135 is in use", "a hidden system port is not free");
   assert.equal(ask("300"), null, "still typing");
-  assert.equal(ask("3100", [port(31000)]), "Port 3100 đang trống", "31000 matches too, but is another port");
-  assert.equal(ask("99999"), "Không tìm thấy");
-  assert.equal(ask("zzz"), "Không tìm thấy");
-  assert.equal(ask("", []), "Chưa có port nào");
+  assert.equal(ask("3100", [port(31000)]), "Port 3100 is free", "31000 matches too, but is another port");
+  assert.equal(ask("99999"), "Nothing found");
+  assert.equal(ask("zzz"), "Nothing found");
+  assert.equal(ask("", []), "No ports yet");
 });
 
 test("short texts", () => {
   assert.equal(uptime(null), "");
-  assert.deepEqual([30, 60 * 5, 3600 * 3, 86400 * 2].map((s) => uptime(0, s * 1000)), ["vừa xong", "5 phút", "3 giờ", "2 ngày"]);
+  assert.deepEqual([30, 60 * 5, 3600 * 3, 86400, 86400 * 2].map((s) => uptime(0, s * 1000)), ["just now", "5 min", "3 hr", "1 day", "2 days"]);
   assert.equal(shortFolder("C:\\Users\\MSI PC\\code\\shop"), "~\\code\\shop");
   assert.equal(shortFolder("D:\\code"), "D:\\code");
-  assert.equal(obstacle(port(1, { stop: "docker" }), false), "Dừng container trong Docker");
+  assert.equal(obstacle(port(1, { stop: "docker" }), false), "Stop its container in Docker");
   assert.equal(obstacle(port(1), false), null);
 });

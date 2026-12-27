@@ -18,10 +18,10 @@ type Props = {
 };
 
 function quietText(entry: Port, alive: boolean): string {
-  if (!alive) return "Port này đã đóng";
-  if (entry.stop === "system") return "Process của hệ điều hành";
-  if (entry.stop === "ended") return "Chương trình mở port này đã thoát";
-  return entry.web ? "" : "Không có trang web";
+  if (!alive) return "This port has closed";
+  if (entry.stop === "system") return "Part of the operating system";
+  if (entry.stop === "ended") return "The program that opened it has ended";
+  return entry.web ? "" : "No web page";
 }
 
 function Fact({ label, wide, mono, warn, full, children }: {
@@ -50,9 +50,9 @@ export function Detail({ entry, alive, asking, now, windows, elevated, actions, 
   }, [asking]);
 
   return (
-    <section ref={self} className="detail" aria-label={`Chi tiết port ${entry.port}, ${nameOf(entry)}`}>
+    <section ref={self} className="detail" aria-label={`Port ${entry.port} details, ${nameOf(entry)}`}>
       <header>
-        <button type="button" className="back" onClick={back}><Icon name="back" size={18} weight={2.2} />Danh sách</button>
+        <button type="button" className="back" onClick={back}><Icon name="back" size={18} weight={2.2} />Ports</button>
       </header>
       <div className="detail-body">
         <div className="title"><h2>{entry.port}</h2><span title={nameOf(entry)}>{nameOf(entry)}</span></div>
@@ -61,9 +61,9 @@ export function Detail({ entry, alive, asking, now, windows, elevated, actions, 
             <>
               {quiet
                 ? <span className="quiet">{quiet}</span>
-                : <button type="button" className="big primary" onClick={() => actions.open(entry)}>Mở bằng trình duyệt</button>}
+                : <button type="button" className="big primary" onClick={() => actions.open(entry)}>Open in browser</button>}
               {alive && canAsk(entry) && (
-                <button type="button" className="big narrow danger" data-ask onClick={() => actions.ask(entry)}>Tắt</button>
+                <button type="button" className="big narrow danger" data-ask onClick={() => actions.ask(entry)}>Stop</button>
               )}
             </>
           )}
@@ -71,25 +71,25 @@ export function Detail({ entry, alive, asking, now, windows, elevated, actions, 
             <>
               {!blocked && (
                 <button type="button" className="big sure" onClick={() => actions.stop(entry)}>
-                  {entry.children ? `Tắt cùng ${entry.children} process con` : `Tắt port ${entry.port}`}
+                  {entry.children ? `Stop with ${entry.children} child ${entry.children === 1 ? "process" : "processes"}` : `Stop port ${entry.port}`}
                 </button>
               )}
               {blocked && (entry.stop === "needsAdmin" && windows && !elevated
-                ? <button type="button" className="big primary" onClick={actions.admin}>Mở lại bằng quyền admin</button>
+                ? <button type="button" className="big primary" onClick={actions.admin}>Reopen as admin</button>
                 : <span className="quiet strong">{blocked}</span>)}
-              <button type="button" className="big narrow plain" data-cancel onClick={actions.cancel}>Huỷ</button>
+              <button type="button" className="big narrow plain" data-cancel onClick={actions.cancel}>Cancel</button>
             </>
           )}
         </div>
         <dl>
-          <Fact label="Process">{entry.pid > 0 ? `${entry.process || "Không rõ"}, PID ${entry.pid}` : "Không rõ"}</Fact>
-          <Fact label="Đã chạy">{uptime(entry.startedAt, now) || "Không rõ"}</Fact>
+          <Fact label="Process">{entry.pid > 0 ? `${entry.process || "Unknown"}, PID ${entry.pid}` : "Unknown"}</Fact>
+          <Fact label="Running for">{uptime(entry.startedAt, now) || "Unknown"}</Fact>
           {entry.openToLan
-            ? <Fact label="Mạng LAN truy cập được" warn>{entry.lanAddress ?? "Khi máy có mạng"}</Fact>
-            : <Fact label="Truy cập">Chỉ máy này</Fact>}
-          <Fact label="Process con">{entry.children ? String(entry.children) : "Không có"}</Fact>
-          {entry.folder && <Fact label="Thư mục" wide full={entry.folder}>{shortFolder(entry.folder)}</Fact>}
-          {entry.command && <Fact label="Lệnh chạy" wide mono>{entry.command}</Fact>}
+            ? <Fact label="Open to your network" warn>{entry.lanAddress ?? "When you are online"}</Fact>
+            : <Fact label="Access">This machine only</Fact>}
+          <Fact label="Child processes">{entry.children ? String(entry.children) : "None"}</Fact>
+          {entry.folder && <Fact label="Folder" wide full={entry.folder}>{shortFolder(entry.folder)}</Fact>}
+          {entry.command && <Fact label="Command" wide mono>{entry.command}</Fact>}
         </dl>
       </div>
     </section>

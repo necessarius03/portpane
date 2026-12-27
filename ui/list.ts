@@ -8,9 +8,9 @@ export type Group = { kind: Kind; title: string; count: number; open: boolean; r
 
 export const keyOf = ({ port, pid }: Pick<Port, "port" | "pid">) => `${port}/${pid}`;
 
-export const nameOf = (entry: Port): string => entry.name || "Không rõ chương trình";
+export const nameOf = (entry: Port): string => entry.name || "Unknown program";
 
-const TITLES: [Kind, string][] = [["project", "Project"], ["database", "Database"], ["other", "Khác"], ["system", "Hệ thống"]];
+const TITLES: [Kind, string][] = [["project", "Projects"], ["database", "Databases"], ["other", "Other"], ["system", "System"]];
 
 export function rowsOf(ports: Port[], ghosts: Ghost[], showSystem: boolean): Row[] {
   const rows: Row[] = ports.filter((entry) => showSystem || entry.kind !== "system").map((entry) => ({ entry }));
@@ -37,28 +37,29 @@ export function groupsOf(rows: Row[], query: string, closed: ReadonlySet<Kind>):
 
 /** What to say about the search, or null when the list says enough. */
 export function answer(query: string, groups: Group[], { ports, scanned }: State): { title: string; body: string } | null {
-  if (!scanned) return { title: "Đang tìm port", body: "Chỉ mất một chút." };
+  if (!scanned) return { title: "Looking for ports", body: "This only takes a moment." };
   const words = query.trim();
-  if (!words) return groups.length ? null : { title: "Chưa có port nào", body: "Chạy một project, port của nó sẽ hiện ở đây." };
+  if (!words) return groups.length ? null : { title: "No ports yet", body: "Start a project and its port shows up here." };
   const port = /^\d{1,5}$/.test(words) ? Number(words) : 0;
   if (port > 0 && port < 65536) {
     const owner = ports.find((entry) => entry.port === port);
     // With matches on screen, only answer once the number looks finished.
     if (!owner && (!groups.length || words.length >= 4)) {
-      return { title: `Port ${port} đang trống`, body: "Chưa có process nào dùng port này." };
+      return { title: `Port ${port} is free`, body: "No process is using it." };
     }
-    if (owner && !groups.length) return { title: `Port ${port} đang được dùng`, body: `${nameOf(owner)}, thuộc hệ điều hành.` };
+    if (owner && !groups.length) return { title: `Port ${port} is in use`, body: `${nameOf(owner)}, part of the operating system.` };
   }
-  return groups.length ? null : { title: "Không tìm thấy", body: "Thử tên khác." };
+  return groups.length ? null : { title: "Nothing found", body: "Try another name." };
 }
 
 export function uptime(startedAt: number | null, now = Date.now()): string {
   if (startedAt === null) return "";
   const minutes = Math.floor((now - startedAt) / 60_000);
-  if (minutes < 1) return "vừa xong";
-  if (minutes < 60) return `${minutes} phút`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} giờ`;
-  return `${Math.floor(minutes / (24 * 60))} ngày`;
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} hr`;
+  const days = Math.floor(minutes / (24 * 60));
+  return days === 1 ? "1 day" : `${days} days`;
 }
 
 /** Shortens the home folder to "~", as terminals do. */
@@ -68,9 +69,9 @@ export const shortFolder = (folder: string): string =>
 /** Why a port cannot be stopped here, in a few words. Null when it can. */
 export function obstacle(entry: Port, elevated: boolean): string | null {
   switch (entry.stop) {
-    case "needsAdmin": return elevated ? "Hệ điều hành không cho tắt" : "Cần quyền admin";
-    case "docker": return "Dừng container trong Docker";
-    case "wsl": return "Dừng server trong WSL";
+    case "needsAdmin": return elevated ? "The system does not allow it" : "Needs admin rights";
+    case "docker": return "Stop its container in Docker";
+    case "wsl": return "Stop its server in WSL";
     default: return null;
   }
 }
