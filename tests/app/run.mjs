@@ -51,7 +51,11 @@ async function launch(data = path.join(servers.work, "data")) {
   ui.on("pageerror", (error) => problems.push(error.message));
   ui.on("console", (message) => message.type() === "error" && problems.push(message.text()));
   await ui.emulateMedia({ colorScheme: null });
-  await ui.waitForSelector(".row");
+  // Not a row: a clean machine may have no port worth showing yet.
+  await ui.waitForSelector(".group, .message").catch(async (error) => {
+    await ui.screenshot({ path: path.join(shots, "failed-start.png") }).catch(() => {});
+    throw error;
+  });
   return {
     ui, child, problems, data, startup: Date.now() - begin,
     row: (port) => ui.locator(`.row[data-port="${port}"]`),
