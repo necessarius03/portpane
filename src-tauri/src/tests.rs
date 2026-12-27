@@ -71,10 +71,17 @@ fn a_page_opens_over_the_protocol_it_speaks() {
 
 #[test]
 fn programs_that_restart_others_are_recognised() {
-    assert_eq!(keeper_in(r"node C:\npm\node_modules\pm2\lib\Daemon.js"), Some("PM2"));
-    assert_eq!(keeper_in("node ./node_modules/.bin/nodemon src/app.js"), Some("nodemon"));
-    assert_eq!(keeper_in("com.docker.backend.exe"), Some("Docker"));
-    assert_eq!(keeper_in("node my-pm22-app/server.js"), None);
+    assert_eq!(keeper_in("node.exe", r"node C:\npm\node_modules\pm2\lib\Daemon.js"), Some("PM2"));
+    assert_eq!(keeper_in("node", "node ./node_modules/.bin/nodemon src/app.js"), Some("nodemon"));
+    assert_eq!(keeper_in("com.docker.backend.exe", ""), Some("Docker"));
+    assert_eq!(keeper_in("node", "node my-pm22-app/server.js"), None);
+}
+
+#[test]
+fn a_shell_or_folder_that_only_mentions_a_tool_is_not_a_keeper() {
+    assert_eq!(keeper_in("bash.exe", "bash -c \"docker compose up -d && npm run dev\""), None);
+    assert_eq!(keeper_in("-zsh", "-zsh -c \"pm2 list; npm run dev\""), None);
+    assert_eq!(keeper_in("node", "node /code/docker-demo/server.js"), None);
 }
 
 #[test]

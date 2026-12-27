@@ -105,16 +105,23 @@ fn stop_tree(processes: &mut Processes, tree: &[(u32, u64)]) -> bool {
     processes.started_at(tree[0].0) != Some(tree[0].1)
 }
 
-/// Programs whose job is to start others again.
-pub fn keeper_in(text: &str) -> Option<&'static str> {
-    let text = text.to_lowercase();
+/// Whether a program's job is to start others again. Most run inside node or
+/// python, so only their command tells.
+pub fn keeper_in(process: &str, command: &str) -> Option<&'static str> {
+    const SHELLS: [&str; 9] = ["cmd", "powershell", "pwsh", "bash", "sh", "zsh", "fish", "dash", "nu"];
+    let name = plain_name(process).to_lowercase();
+    if name.starts_with("docker") || name.starts_with("com.docke") {
+        return Some("Docker");
+    }
+    // A shell only mentions tools. The tool itself is a process of its own.
+    let command = if SHELLS.contains(&name.trim_start_matches('-')) { "" } else { command };
+    let text = format!("{name} {command}").to_lowercase();
     let mut words = text.split(|c: char| !c.is_alphanumeric() && c != '_');
     words.find_map(|word| match word {
         "pm2" => Some("PM2"),
         "nodemon" => Some("nodemon"),
         "forever" => Some("forever"),
         "supervisord" => Some("supervisord"),
-        _ if word.starts_with("docker") => Some("Docker"),
         _ => None,
     })
 }
@@ -124,8 +131,7 @@ fn starter_of(processes: &mut Processes, parents: &Parents, pid: u32) -> (String
     let above = ancestors(parents, pid);
     processes.read_details(above.iter().copied());
     for id in &above {
-        let text = format!("{} {}", processes.name(*id).unwrap_or_default(), processes.command(*id));
-        if let Some(keeper) = keeper_in(&text) {
+        if let Some(keeper) = keeper_in(&processes.name(*id).unwrap_or_default(), &processes.command(*id)) {
             return (keeper.into(), true);
         }
     }
